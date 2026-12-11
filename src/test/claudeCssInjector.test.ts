@@ -3,7 +3,7 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { injectIntoFile, removeFromFile } from '../claudeCssFile';
+import { claudeCssFiles, injectIntoFile, mergeResults, removeFromFile } from '../claudeCssFile';
 
 const original = '.root_abc :is(p,li,h1,h2){unicode-bidi:plaintext}';
 
@@ -34,4 +34,19 @@ test('remove restores the original text', async () => {
 
 test('missing file reports notFound', async () => {
     assert.equal(await injectIntoFile(path.join(os.tmpdir(), 'nope-ccs', 'index.css'), () => ''), 'notFound');
+});
+
+test('styles both the classic and the new-look stylesheet', () => {
+    const dir = path.join('ext', 'claude');
+    assert.deepEqual(claudeCssFiles(dir), [
+        path.join(dir, 'webview', 'index.css'),
+        path.join(dir, 'webview', 'newLook.css'),
+    ]);
+});
+
+test('one written file counts as written even if the other is missing', () => {
+    assert.equal(mergeResults(['written', 'notFound']), 'written');
+    assert.equal(mergeResults(['notFound', 'unchanged']), 'unchanged');
+    assert.equal(mergeResults(['notFound', 'notFound']), 'notFound');
+    assert.equal(mergeResults(['removed', 'notFound']), 'removed');
 });

@@ -1,7 +1,19 @@
 import * as fs from 'fs';
+import * as path from 'path';
 import { findScope, readBlock, removeBlock, replaceBlock } from './cssBlock';
 
 export type InjectResult = 'written' | 'unchanged' | 'removed' | 'notFound';
+
+// Claude Code loads index.css, or newLook.css when its "new look" is on
+export function claudeCssFiles(extensionPath: string): string[] {
+    return ['index.css', 'newLook.css'].map((name) => path.join(extensionPath, 'webview', name));
+}
+
+// Report the most telling result across all stylesheets
+export function mergeResults(results: InjectResult[]): InjectResult {
+    const order: InjectResult[] = ['written', 'removed', 'unchanged'];
+    return order.find((r) => results.includes(r)) ?? 'notFound';
+}
 
 async function readOrUndefined(file: string): Promise<string | undefined> {
     try {

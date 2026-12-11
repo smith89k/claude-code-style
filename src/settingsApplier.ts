@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { StyleConfig, sanitizeConfig } from './styleConfig';
 import { buildCss, chatFamilyList, khmerScale } from './cssBuilder';
-import { InjectResult, claudeCssPaths, injectIntoFile, removeFromFile } from './claudeCssInjector';
+import { InjectResult, claudeCssPaths, injectIntoFile, mergeResults, removeFromFile } from './claudeCssInjector';
 import { listSystemFonts } from './systemFonts';
 import { ensureResizedFont } from './fontInstaller';
 
@@ -89,14 +89,15 @@ export async function applyStyles(ctx: vscode.ExtensionContext, raw: StyleConfig
     await config.update('terminal.integrated.fontFamily', terminalFamily, TARGET);
     await config.update('terminal.integrated.fontSize', cfg.englishSize, TARGET);
 
-    let cssResult: InjectResult = 'notFound';
+    const results: InjectResult[] = [];
     for (const cssPath of claudeCssPaths()) {
         try {
-            cssResult = await injectIntoFile(cssPath, (scope) => buildCss(cfg, scope));
+            results.push(await injectIntoFile(cssPath, (scope) => buildCss(cfg, scope)));
         } catch (err) {
             warnings.push(`Could not update Claude Code styles: ${(err as Error).message}`);
         }
     }
+    const cssResult = mergeResults(results);
     if (cssResult === 'notFound' && !warnings.length) {
         warnings.push('Claude Code is not installed here, so only fonts were applied.');
     }

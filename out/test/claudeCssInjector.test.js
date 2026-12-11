@@ -32,4 +32,17 @@ function tmpCss() {
 (0, node_test_1.test)('missing file reports notFound', async () => {
     assert.equal(await (0, claudeCssFile_1.injectIntoFile)(path.join(os.tmpdir(), 'nope-ccs', 'index.css'), () => ''), 'notFound');
 });
+(0, node_test_1.test)('styles both the classic and the new-look stylesheet', () => {
+    const dir = path.join('ext', 'claude');
+    assert.deepEqual((0, claudeCssFile_1.claudeCssFiles)(dir), [
+        path.join(dir, 'webview', 'index.css'),
+        path.join(dir, 'webview', 'newLook.css'),
+    ]);
+});
+(0, node_test_1.test)('one written file counts as written even if the other is missing', () => {
+    assert.equal((0, claudeCssFile_1.mergeResults)(['written', 'notFound']), 'written');
+    assert.equal((0, claudeCssFile_1.mergeResults)(['notFound', 'unchanged']), 'unchanged');
+    assert.equal((0, claudeCssFile_1.mergeResults)(['notFound', 'notFound']), 'notFound');
+    assert.equal((0, claudeCssFile_1.mergeResults)(['removed', 'notFound']), 'removed');
+});
 //# sourceMappingURL=claudeCssInjector.test.js.map

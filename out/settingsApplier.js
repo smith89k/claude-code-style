@@ -79,15 +79,16 @@ async function applyStyles(ctx, raw) {
     const terminalFamily = `'${cfg.englishFont}', '${khmer.family ?? cfg.khmerFont}', monospace`;
     await config.update('terminal.integrated.fontFamily', terminalFamily, TARGET);
     await config.update('terminal.integrated.fontSize', cfg.englishSize, TARGET);
-    let cssResult = 'notFound';
+    const results = [];
     for (const cssPath of (0, claudeCssInjector_1.claudeCssPaths)()) {
         try {
-            cssResult = await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildCss)(cfg, scope));
+            results.push(await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildCss)(cfg, scope)));
         }
         catch (err) {
             warnings.push(`Could not update Claude Code styles: ${err.message}`);
         }
     }
+    const cssResult = (0, claudeCssInjector_1.mergeResults)(results);
     if (cssResult === 'notFound' && !warnings.length) {
         warnings.push('Claude Code is not installed here, so only fonts were applied.');
     }
