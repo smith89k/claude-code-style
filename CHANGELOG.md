@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5
+
+- Fixed: with Claude Code's new look, the tool box stayed grey around your coloured rows. Your colours now win over the new look's own.
+
 ## 0.5.4
 
 - Works with Claude Code 2.1.345.
