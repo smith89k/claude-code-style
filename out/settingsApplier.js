@@ -82,7 +82,7 @@ async function applyStyles(ctx, raw) {
     const results = [];
     for (const cssPath of (0, claudeCssInjector_1.claudeCssPaths)()) {
         try {
-            results.push(await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildCss)(cfg, scope)));
+            results.push(await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildClaudeCss)(cfg, scope)));
         }
         catch (err) {
             warnings.push(`Could not update Claude Code styles: ${err.message}`);
@@ -122,7 +122,7 @@ async function restoreOnStartup(ctx) {
     const cfg = readConfig();
     let written = false;
     for (const cssPath of (0, claudeCssInjector_1.claudeCssPaths)()) {
-        written = (await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildCss)(cfg, scope))) === 'written' || written;
+        written = (await (0, claudeCssInjector_1.injectIntoFile)(cssPath, (scope) => (0, cssBuilder_1.buildClaudeCss)(cfg, scope))) === 'written' || written;
     }
     if (written) {
         const choice = await vscode.window.showInformationMessage('Claude Code was updated, so your Claude Style settings were added back. Reload the window to see them.', 'Reload Window');

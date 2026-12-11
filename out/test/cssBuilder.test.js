@@ -160,4 +160,15 @@ function cssFor(elements) {
     const css = cssFor({ toolContent: { background: '#111111' } });
     assert.match(css, /\[class\*="toolBodyRowContent_"\], \[class\*="toolBodyRowContent_"\] \[class\*="toolResult_"\] {\n  background: #111111;\n}/);
 });
+// The new look colours tool boxes with [data-look=new] .toolBody_x, which beats
+// a bare class match; an id in front of ours wins over any class-only rule.
+(0, node_test_1.test)('claude css puts #root in front so it beats the new look', () => {
+    const css = (0, cssBuilder_1.buildClaudeCss)((0, styleConfig_1.sanitizeConfig)({ ...base, elements: { toolBox: { background: '#111111' }, h1: { color: '#ff0000' } } }), '.root_abc');
+    assert.match(css, /#root \[class\*="toolBody_"\] \{\n  background: #111111;/);
+    assert.match(css, /#root \.root_abc h1 \{/);
+});
+(0, node_test_1.test)('claude css does not double #root when the scope is already #root', () => {
+    const css = (0, cssBuilder_1.buildClaudeCss)((0, styleConfig_1.sanitizeConfig)({ ...base, elements: { h1: { color: '#ff0000' } } }), '#root');
+    assert.match(css, /^#root h1 \{/m);
+});
 //# sourceMappingURL=cssBuilder.test.js.map

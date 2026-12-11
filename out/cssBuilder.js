@@ -4,6 +4,7 @@ exports.PREVIEW_TOOL_SCOPE = exports.PREVIEW_SCOPE = exports.KHMER_RANGE = expor
 exports.khmerScale = khmerScale;
 exports.chatFamilyList = chatFamilyList;
 exports.buildCss = buildCss;
+exports.buildClaudeCss = buildClaudeCss;
 exports.previewSelectors = previewSelectors;
 const styleConfig_1 = require("./styleConfig");
 exports.KHMER_ALIAS = 'CCS Khmer';
@@ -127,6 +128,14 @@ function buildCss(cfg, scope, toolScope = '') {
         }
     }
     return parts.join('\n');
+}
+// Claude Code's new look styles tool boxes with rules like
+// [data-look=new] .toolBody_x, which beat a bare class match. Its app is drawn
+// inside #root, and an id in front makes ours win over any class-only rule.
+const APP_ROOT = '#root';
+function buildClaudeCss(cfg, scope) {
+    const inner = scope === APP_ROOT || scope.startsWith(`${APP_ROOT} `) ? scope : `${APP_ROOT} ${scope}`;
+    return buildCss(cfg, inner, APP_ROOT);
 }
 // What each row styles in the preview, so the settings page can outline it
 function previewSelectors() {

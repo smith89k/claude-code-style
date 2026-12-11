@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { StyleConfig, sanitizeConfig } from './styleConfig';
-import { buildCss, chatFamilyList, khmerScale } from './cssBuilder';
+import { buildClaudeCss, chatFamilyList, khmerScale } from './cssBuilder';
 import { InjectResult, claudeCssPaths, injectIntoFile, mergeResults, removeFromFile } from './claudeCssInjector';
 import { listSystemFonts } from './systemFonts';
 import { ensureResizedFont } from './fontInstaller';
@@ -92,7 +92,7 @@ export async function applyStyles(ctx: vscode.ExtensionContext, raw: StyleConfig
     const results: InjectResult[] = [];
     for (const cssPath of claudeCssPaths()) {
         try {
-            results.push(await injectIntoFile(cssPath, (scope) => buildCss(cfg, scope)));
+            results.push(await injectIntoFile(cssPath, (scope) => buildClaudeCss(cfg, scope)));
         } catch (err) {
             warnings.push(`Could not update Claude Code styles: ${(err as Error).message}`);
         }
@@ -134,7 +134,7 @@ export async function restoreOnStartup(ctx: vscode.ExtensionContext): Promise<vo
     const cfg = readConfig();
     let written = false;
     for (const cssPath of claudeCssPaths()) {
-        written = (await injectIntoFile(cssPath, (scope) => buildCss(cfg, scope))) === 'written' || written;
+        written = (await injectIntoFile(cssPath, (scope) => buildClaudeCss(cfg, scope))) === 'written' || written;
     }
     if (written) {
         const choice = await vscode.window.showInformationMessage(

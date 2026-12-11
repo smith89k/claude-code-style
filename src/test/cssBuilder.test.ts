@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { sanitizeConfig, DEFAULT_CONFIG, ELEMENT_KEYS } from '../styleConfig';
-import { buildCss, chatFamilyList, khmerScale, previewSelectors } from '../cssBuilder';
+import { buildClaudeCss, buildCss, chatFamilyList, khmerScale, previewSelectors } from '../cssBuilder';
 
 const base = {
     englishFont: 'JetBrains Mono',
@@ -190,4 +190,17 @@ test('previewSelectors scopes each row and drops pseudo-elements', () => {
 test('tool content background also covers the OUT result box inside it', () => {
     const css = cssFor({ toolContent: { background: '#111111' } });
     assert.match(css, /\[class\*="toolBodyRowContent_"\], \[class\*="toolBodyRowContent_"\] \[class\*="toolResult_"\] {\n  background: #111111;\n}/);
+});
+
+// The new look colours tool boxes with [data-look=new] .toolBody_x, which beats
+// a bare class match; an id in front of ours wins over any class-only rule.
+test('claude css puts #root in front so it beats the new look', () => {
+    const css = buildClaudeCss(sanitizeConfig({ ...base, elements: { toolBox: { background: '#111111' }, h1: { color: '#ff0000' } } }), '.root_abc');
+    assert.match(css, /#root \[class\*="toolBody_"\] \{\n  background: #111111;/);
+    assert.match(css, /#root \.root_abc h1 \{/);
+});
+
+test('claude css does not double #root when the scope is already #root', () => {
+    const css = buildClaudeCss(sanitizeConfig({ ...base, elements: { h1: { color: '#ff0000' } } }), '#root');
+    assert.match(css, /^#root h1 \{/m);
 });

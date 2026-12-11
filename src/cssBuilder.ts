@@ -144,6 +144,16 @@ export function buildCss(cfg: StyleConfig, scope: string, toolScope = ''): strin
     return parts.join('\n');
 }
 
+// Claude Code's new look styles tool boxes with rules like
+// [data-look=new] .toolBody_x, which beat a bare class match. Its app is drawn
+// inside #root, and an id in front makes ours win over any class-only rule.
+const APP_ROOT = '#root';
+
+export function buildClaudeCss(cfg: StyleConfig, scope: string): string {
+    const inner = scope === APP_ROOT || scope.startsWith(`${APP_ROOT} `) ? scope : `${APP_ROOT} ${scope}`;
+    return buildCss(cfg, inner, APP_ROOT);
+}
+
 // What each row styles in the preview, so the settings page can outline it
 export function previewSelectors(): Record<ElementKey, string> {
     const out = {} as Record<ElementKey, string>;
