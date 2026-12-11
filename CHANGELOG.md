@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4
+
+- Works with Claude Code 2.1.345.
+- Fixed: your styles did not show when Claude Code's new look is turned on. They now reach both the classic and the new look.
+
 ## 0.5.3
 
 - VS Code's own chat panel now gets the separate Khmer size too, using the same resized Khmer font as the terminal. Your English font and size already reached it.
